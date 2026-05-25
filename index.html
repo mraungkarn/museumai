@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Fundamentals — Interactive Learning Space</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Sarabun:wght@300;400;500;600&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#F4F6FA;
+  --white:#FFFFFF;
+  --ink:#1A1F2E;
+  --ink2:#4A5568;
+  --blue:#2563EB;
+  --blue-light:#EFF6FF;
+  --blue-mid:#BFDBFE;
+  --teal:#0891B2;
+  --green:#059669;
+  --amber:#D97706;
+  --red:#DC2626;
+  --border:rgba(37,99,235,0.12);
+  --shadow:0 4px 24px rgba(37,99,235,0.08);
+  --shadow-lg:0 12px 48px rgba(37,99,235,0.14);
+}
+body{background:var(--bg);overflow:hidden;font-family:'DM Sans','Sarabun',sans-serif;cursor:crosshair;}
+#c{display:block;}
+
+/* ── SPLASH ── */
+#splash{
+  position:fixed;inset:0;z-index:999;
+  background:var(--white);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;
+}
+.splash-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(var(--border) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+.splash-inner{position:relative;text-align:center;max-width:480px;padding:0 24px;}
+.splash-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--blue-light);border:1px solid var(--blue-mid);
+  border-radius:999px;padding:6px 16px;
+  font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--blue);
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:24px;
+}
+.splash-title{
+  font-size:2.8rem;font-weight:600;color:var(--ink);
+  line-height:1.15;margin-bottom:8px;letter-spacing:-0.5px;
+}
+.splash-title span{color:var(--blue);}
+.splash-sub{font-size:1rem;color:var(--ink2);margin-bottom:36px;font-weight:300;line-height:1.6;}
+.btn-enter{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--blue);color:#fff;
+  border:none;border-radius:14px;padding:14px 36px;
+  font-size:0.95rem;font-weight:500;cursor:pointer;
+  box-shadow:0 4px 20px rgba(37,99,235,0.35);
+  transition:all .2s;font-family:inherit;letter-spacing:0.2px;
+}
+.btn-enter:hover{background:#1D4ED8;transform:translateY(-2px);box-shadow:0 8px 28px rgba(37,99,235,0.4);}
+.splash-hint{margin-top:20px;font-size:0.78rem;color:var(--ink2);opacity:.6;}
+.splash-dots{display:flex;gap:8px;justify-content:center;margin-top:28px;}
+.splash-dot{width:6px;height:6px;border-radius:50%;background:var(--blue-mid);}
+.splash-dot:nth-child(2){background:var(--blue);animation:blink 1.2s .3s infinite;}
+.splash-dot:nth-child(3){animation:blink 1.2s .6s infinite;}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ── HUD ── */
+#hud{position:fixed;top:0;left:0;right:0;pointer-events:none;z-index:100;}
+.hud-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;
+  background:rgba(255,255,255,0.88);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.hud-logo{
+  font-family:'DM Mono',monospace;font-size:0.78rem;font-weight:500;
+  color:var(--blue);letter-spacing:2px;text-transform:uppercase;
+}
+.hud-logo span{color:var(--ink);opacity:.4;}
+.hud-chips{display:flex;gap:8px;}
+.chip{
+  display:flex;align-items:center;gap:5px;
+  background:var(--blue-light);border:1px solid var(--blue-mid);
+  border-radius:999px;padding:4px 12px;
+  font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--blue);
+  letter-spacing:1px;
+}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);}
+.chip-dot.green{background:var(--green);}
+
+/* ── SIDEBAR INFO ── */
+#sidebar{
+  position:fixed;left:20px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:8px;z-index:100;
+  pointer-events:none;
+}
+.side-card{
+  background:rgba(255,255,255,0.9);border:1px solid var(--border);
+  border-radius:12px;padding:10px 14px;min-width:140px;
+  backdrop-filter:blur(20px);box-shadow:var(--shadow);
+}
+.side-label{font-family:'DM Mono',monospace;font-size:0.58rem;color:var(--ink2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.side-val{font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--blue);font-weight:500;}
+
+/* ── CONTROLS BAR ── */
+#cbar{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:rgba(255,255,255,0.92);border:1px solid var(--border);
+  border-radius:999px;padding:10px 22px;
+  display:flex;align-items:center;gap:12px;z-index:100;
+  backdrop-filter:blur(20px);box-shadow:var(--shadow);
+}
+.kb{
+  background:var(--bg);border:1px solid rgba(0,0,0,0.12);
+  border-radius:6px;padding:3px 8px;
+  font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--ink);
+}
+.kb-lbl{font-size:0.68rem;color:var(--ink2);}
+.kb-sep{width:1px;height:16px;background:var(--border);}
+
+/* ── UPLOAD PANEL ── */
+#upanel{
+  position:fixed;right:-400px;top:50%;transform:translateY(-50%);
+  width:360px;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:20px;padding:26px;z-index:300;
+  box-shadow:var(--shadow-lg);
+  transition:right .4s cubic-bezier(.16,1,.3,1);
+}
+#upanel.open{right:20px;}
+.up-title{font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:4px;}
+.up-sub{font-size:0.78rem;color:var(--ink2);margin-bottom:20px;}
+.drop-zone{
+  border:2px dashed var(--blue-mid);border-radius:14px;padding:28px 20px;
+  text-align:center;cursor:pointer;
+  background:var(--blue-light);transition:all .2s;
+}
+.drop-zone:hover,.drop-zone.over{border-color:var(--blue);background:#DBEAFE;}
+.drop-ico{font-size:2rem;margin-bottom:10px;}
+.drop-txt{font-size:0.85rem;color:var(--blue);font-weight:500;margin-bottom:3px;}
+.drop-hint{font-size:0.72rem;color:var(--ink2);}
+#fin{display:none;}
+.slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;}
+.slot{
+  aspect-ratio:1;border-radius:10px;overflow:hidden;
+  border:1.5px solid var(--border);background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;cursor:pointer;transition:all .2s;color:var(--blue-mid);
+  position:relative;
+}
+.slot:hover{border-color:var(--blue);transform:scale(1.04);}
+.slot img{width:100%;height:100%;object-fit:cover;}
+.slot-n{
+  font-family:'DM Mono',monospace;font-size:0.6rem;
+  color:var(--ink2);text-align:center;margin-top:4px;letter-spacing:1px;
+}
+.btn-apply{
+  width:100%;margin-top:16px;padding:12px;
+  background:var(--blue);color:#fff;border:none;border-radius:12px;
+  font-size:0.85rem;font-weight:500;cursor:pointer;
+  font-family:inherit;transition:all .2s;
+  box-shadow:0 4px 16px rgba(37,99,235,0.3);
+}
+.btn-apply:hover{background:#1D4ED8;transform:translateY(-1px);}
+
+/* ── UPLOAD TOGGLE ── */
+#uptoggle{
+  position:fixed;right:20px;top:50%;transform:translateY(-50%);
+  background:var(--white);border:1px solid var(--border);
+  border-radius:14px;padding:14px 10px;z-index:299;
+  cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-family:'DM Mono',monospace;font-size:0.55rem;color:var(--blue);
+  letter-spacing:1px;writing-mode:vertical-rl;
+  transition:all .2s;
+}
+#uptoggle:hover{box-shadow:var(--shadow-lg);transform:translateX(-2px);}
+#uptoggle.open{right:396px;}
+
+/* ── TOOLTIP ── */
+#tip{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  background:var(--white);border:1px solid var(--border);
+  border-radius:16px;padding:16px 22px;z-index:200;
+  box-shadow:var(--shadow-lg);max-width:440px;width:90%;
+  opacity:0;transition:opacity .35s;pointer-events:none;
+  text-align:center;
+}
+#tip.show{opacity:1;}
+.tip-tag{
+  display:inline-block;
+  background:var(--blue-light);border:1px solid var(--blue-mid);
+  border-radius:999px;padding:3px 12px;margin-bottom:8px;
+  font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--blue);letter-spacing:1px;
+}
+.tip-h{font-size:0.95rem;font-weight:600;color:var(--ink);margin-bottom:5px;}
+.tip-b{font-size:0.82rem;color:var(--ink2);line-height:1.65;}
+
+/* ── CROSSHAIR ── */
+#xhair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:18px;height:18px;pointer-events:none;z-index:200;}
+#xhair::before,#xhair::after{content:'';position:absolute;background:var(--blue);opacity:.5;}
+#xhair::before{width:1.5px;height:100%;left:50%;transform:translateX(-50%);}
+#xhair::after{height:1.5px;width:100%;top:50%;transform:translateY(-50%);}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-grid"></div>
+  <div class="splash-inner">
+    <div class="splash-badge"><span>✦</span> Interactive 3D Space</div>
+    <h1 class="splash-title">AI <span>Fundamentals</span><br>Learning Space</h1>
+    <p class="splash-sub">สำรวจโลก AI เบื้องต้นใน 3D Environment<br>เดินรอบห้อง · อ่านบทเรียน · อัปโหลดรูปภาพ</p>
+    <button class="btn-enter" id="enter-btn">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="white" stroke-width="1.5"/><polygon points="6.5,5 11,8 6.5,11" fill="white"/></svg>
+      เริ่มสำรวจ
+    </button>
+    <p class="splash-hint">คลิกเพื่อเริ่ม · W A S D เดิน · เมาส์หมุนมอง</p>
+    <div class="splash-dots"><div class="splash-dot"></div><div class="splash-dot"></div><div class="splash-dot"></div></div>
+  </div>
+</div>
+
+<canvas id="c"></canvas>
+<div id="xhair"></div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-bar">
+    <div class="hud-logo">AI<span> / </span>LEARN</div>
+    <div class="hud-chips">
+      <div class="chip"><div class="chip-dot green"></div><span id="sector-chip">Main Hall</span></div>
+      <div class="chip"><div class="chip-dot"></div><span id="lesson-chip">Lesson 1/6</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="side-card">
+    <div class="side-label">Position</div>
+    <div class="side-val"><span id="px">0.0</span>, <span id="pz">0.0</span></div>
+  </div>
+  <div class="side-card">
+    <div class="side-label">Speed</div>
+    <div class="side-val" id="spd">0.0 m/s</div>
+  </div>
+  <div class="side-card">
+    <div class="side-label">Frames</div>
+    <div class="side-val" id="fc">0 / 6</div>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div id="tip">
+  <div class="tip-tag" id="tip-tag">LESSON</div>
+  <div class="tip-h" id="tip-h">หัวข้อ</div>
+  <div class="tip-b" id="tip-b">เนื้อหา</div>
+</div>
+
+<!-- UPLOAD TOGGLE -->
+<button id="uptoggle">📷 UPLOAD</button>
+
+<!-- UPLOAD PANEL -->
+<div id="upanel">
+  <div class="up-title">Image Uploader</div>
+  <div class="up-sub">อัปโหลดรูปภาพไปแสดงในกรอบรูปบนผนังห้อง</div>
+  <div class="drop-zone" id="dz">
+    <div class="drop-ico">🖼</div>
+    <div class="drop-txt">คลิกหรือลากไฟล์มาวาง</div>
+    <div class="drop-hint">PNG · JPG · GIF — สูงสุด 6 รูป</div>
+    <input type="file" id="fin" accept="image/*" multiple>
+  </div>
+  <div class="slot-grid" id="sgrid"></div>
+  <button class="btn-apply" id="bapply">✓ Apply to Space</button>
+</div>
+
+<!-- CONTROLS BAR -->
+<div id="cbar">
+  <span class="kb">W A S D</span><span class="kb-lbl">เดิน</span>
+  <div class="kb-sep"></div>
+  <span class="kb">Mouse</span><span class="kb-lbl">หมุนมอง</span>
+  <div class="kb-sep"></div>
+  <span class="kb">Shift</span><span class="kb-lbl">วิ่ง</span>
+  <div class="kb-sep"></div>
+  <span class="kb">ESC</span><span class="kb-lbl">เมนู</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ════════════════════════════════
+//  CANVAS TEXTURE FACTORY
+// ════════════════════════════════
+function cvs(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+
+function mkFloor(){
+  const c=cvs(1024,1024),x=c.getContext('2d');
+  x.fillStyle='#F8FAFF'; x.fillRect(0,0,1024,1024);
+  // subtle dot grid
+  for(let i=0;i<1024;i+=32)for(let j=0;j<1024;j+=32){
+    x.beginPath();x.arc(i,j,1.2,0,Math.PI*2);
+    x.fillStyle='rgba(37,99,235,0.12)';x.fill();
+  }
+  // larger cell grid
+  x.strokeStyle='rgba(37,99,235,0.07)';x.lineWidth=1;
+  for(let i=0;i<=1024;i+=128){
+    x.beginPath();x.moveTo(i,0);x.lineTo(i,1024);x.stroke();
+    x.beginPath();x.moveTo(0,i);x.lineTo(1024,i);x.stroke();
+  }
+  // center radial glow
+  const g=x.createRadialGradient(512,512,0,512,512,400);
+  g.addColorStop(0,'rgba(37,99,235,0.06)');g.addColorStop(1,'transparent');
+  x.fillStyle=g;x.fillRect(0,0,1024,1024);
+  return new THREE.CanvasTexture(c);
+}
+
+function mkCeil(){
+  const c=cvs(512,512),x=c.getContext('2d');
+  x.fillStyle='#FFFFFF';x.fillRect(0,0,512,512);
+  // light hex pattern
+  x.strokeStyle='rgba(37,99,235,0.05)';x.lineWidth=1;
+  const s=36;
+  for(let row=-1;row<15;row++)for(let col=-1;col<15;col++){
+    const cx=(col+(row%2)*0.5)*s*1.73,cy=row*s*1.5;
+    x.beginPath();
+    for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/6;i===0?x.moveTo(cx+s*Math.cos(a),cy+s*Math.sin(a)):x.lineTo(cx+s*Math.cos(a),cy+s*Math.sin(a));}
+    x.closePath();x.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function mkWall(tint='#F4F7FF'){
+  const c=cvs(1024,512),x=c.getContext('2d');
+  // gradient bg
+  const g=x.createLinearGradient(0,0,0,512);
+  g.addColorStop(0,'#FFFFFF');g.addColorStop(1,tint);
+  x.fillStyle=g;x.fillRect(0,0,1024,512);
+  // subtle horizontal lines
+  x.strokeStyle='rgba(37,99,235,0.05)';x.lineWidth=1;
+  for(let y=0;y<512;y+=48){x.beginPath();x.moveTo(0,y);x.lineTo(1024,y);x.stroke();}
+  // vertical accents
+  x.strokeStyle='rgba(37,99,235,0.04)';x.lineWidth=1;
+  for(let xi=0;xi<1024;xi+=96){x.beginPath();x.moveTo(xi,0);x.lineTo(xi,512);x.stroke();}
+  return new THREE.CanvasTexture(c);
+}
+
+function mkLesson(icon,tag,title,body,accent){
+  const c=cvs(768,480),x=c.getContext('2d');
+  // white card
+  x.fillStyle='#FFFFFF';
+  roundRect(x,0,0,768,480,20);
+  x.fill();
+  // top accent bar
+  x.fillStyle=accent;
+  roundRectTop(x,0,0,768,6,3);
+  x.fill();
+  // tag pill
+  x.fillStyle=hexAlpha(accent,0.1);
+  x.beginPath();x.roundRect(24,24,measureTag(x,tag)+20,28,14);x.fill();
+  x.fillStyle=accent;x.font='500 12px DM Mono,monospace';x.textAlign='left';
+  x.fillText(tag,34,42);
+  // icon
+  x.font='40px serif';x.fillText(icon,24,104);
+  // title
+  x.fillStyle='#1A1F2E';x.font='600 28px DM Sans,Sarabun,sans-serif';
+  x.fillText(title,80,96);
+  // divider
+  x.strokeStyle='rgba(37,99,235,0.1)';x.lineWidth=1;
+  x.beginPath();x.moveTo(24,118);x.lineTo(744,118);x.stroke();
+  // body text
+  x.fillStyle='#4A5568';x.font='400 15px Sarabun,DM Sans,sans-serif';
+  wrapText(x,body,24,148,720,24);
+  // bottom brand
+  x.fillStyle='rgba(37,99,235,0.3)';x.font='400 11px DM Mono,monospace';x.textAlign='right';
+  x.fillText('AI FUNDAMENTALS · INTERACTIVE',744,462);
+  return new THREE.CanvasTexture(c);
+}
+
+function mkSign(text){
+  const c=cvs(768,192),x=c.getContext('2d');
+  x.fillStyle='#FFFFFF';roundRect(x,0,0,768,192,16);x.fill();
+  x.strokeStyle='rgba(37,99,235,0.15)';x.lineWidth=2;roundRect(x,1,1,766,190,16);x.stroke();
+  x.fillStyle='#2563EB';x.font='600 36px DM Sans,Sarabun,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(text,384,96);
+  return new THREE.CanvasTexture(c);
+}
+
+function mkFrameEmpty(i){
+  const c=cvs(512,512),x=c.getContext('2d');
+  x.fillStyle='#F8FAFF';x.fillRect(0,0,512,512);
+  x.strokeStyle='rgba(37,99,235,0.2)';x.lineWidth=2;x.setLineDash([10,8]);
+  x.strokeRect(12,12,488,488);x.setLineDash([]);
+  x.fillStyle='rgba(37,99,235,0.2)';x.font='48px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🖼',256,220);
+  x.fillStyle='rgba(37,99,235,0.4)';x.font='500 14px DM Mono,monospace';x.fillText(`FRAME ${i+1}`,256,290);
+  x.font='400 12px DM Sans,sans-serif';x.fillStyle='rgba(74,85,104,0.6)';x.fillText('อัปโหลดรูปภาพ',256,318);
+  return new THREE.CanvasTexture(c);
+}
+
+function mkOrb(){
+  const c=cvs(512,512),x=c.getContext('2d');
+  const g=x.createRadialGradient(256,256,20,256,256,220);
+  g.addColorStop(0,'rgba(37,99,235,0.18)');g.addColorStop(.5,'rgba(37,99,235,0.06)');g.addColorStop(1,'transparent');
+  x.fillStyle=g;x.fillRect(0,0,512,512);
+  for(let r=40;r<230;r+=40){
+    x.beginPath();x.arc(256,256,r,0,Math.PI*2);
+    x.strokeStyle=`rgba(37,99,235,${0.25-r/1000})`;x.lineWidth=1;x.stroke();
+  }
+  x.fillStyle='rgba(37,99,235,0.85)';x.font='700 44px DM Sans,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('AI',256,256);
+  return new THREE.CanvasTexture(c);
+}
+
+// helpers
+function roundRect(x,rx,ry,w,h,r){x.beginPath();x.roundRect(rx,ry,w,h,r);}
+function roundRectTop(x,rx,ry,w,h,r){x.beginPath();x.moveTo(rx+r,ry);x.lineTo(rx+w-r,ry);x.quadraticCurveTo(rx+w,ry,rx+w,ry+r);x.lineTo(rx+w,ry+h);x.lineTo(rx,ry+h);x.lineTo(rx,ry+r);x.quadraticCurveTo(rx,ry,rx+r,ry);}
+function hexAlpha(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return `rgba(${r},${g},${b},${a})`;}
+function measureTag(x,t){const prev=x.font;x.font='500 12px DM Mono,monospace';const m=x.measureText(t).width;x.font=prev;return m;}
+function wrapText(x,txt,px,py,mw,lh){
+  const words=txt.split('');let line='',lines=[];
+  // Thai word wrap (char by char)
+  x.font='400 15px Sarabun,DM Sans,sans-serif';
+  for(const ch of txt){
+    const test=line+ch;
+    if(x.measureText(test).width>mw&&line){lines.push(line);line=ch;}else{line=test;}
+  }
+  lines.push(line);
+  lines.forEach((l,i)=>{x.fillText(l,px,py+i*lh);});
+}
+
+// ════════════════════════════════
+//  SCENE
+// ════════════════════════════════
+const W=window.innerWidth,H=window.innerHeight;
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
+renderer.setSize(W,H);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.setClearColor(0xF4F6FA);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xF4F6FA);
+scene.fog=new THREE.Fog(0xF4F6FA,18,35);
+
+const cam=new THREE.PerspectiveCamera(72,W/H,0.05,80);
+cam.position.set(0,1.65,0);
+
+// ── LIGHTS ──
+scene.add(new THREE.AmbientLight(0xFFFFFF,0.9));
+const sun=new THREE.DirectionalLight(0xFFFFFF,0.6);
+sun.position.set(4,8,4);sun.castShadow=true;sun.shadow.bias=-0.001;
+sun.shadow.mapSize.width=2048;sun.shadow.mapSize.height=2048;
+scene.add(sun);
+
+// Soft fill lights
+[[8,4,0,0xEFF6FF,0.4],[-8,4,0,0xEFF6FF,0.4],[0,4,8,0xF0FDF4,0.3],[0,4,-8,0xFEF3C7,0.3]].forEach(([x,y,z,col,i])=>{
+  const l=new THREE.PointLight(col,i,20);l.position.set(x,y,z);scene.add(l);
+});
+// Ceiling recessed lights
+[[-6,4.95,-6],[-6,4.95,6],[6,4.95,-6],[6,4.95,6],[0,4.95,0]].forEach(([x,y,z])=>{
+  const l=new THREE.PointLight(0xFFFFFF,0.5,10);l.position.set(x,y,z);scene.add(l);
+  // disc
+  const d=new THREE.Mesh(new THREE.CircleGeometry(.18,16),new THREE.MeshStandardMaterial({color:0xFFFFFF,emissive:0xCCDDFF,emissiveIntensity:.8}));
+  d.rotation.x=-Math.PI/2;d.position.set(x,4.98,z);scene.add(d);
+});
+
+// ── ROOM 20x20 ──
+const RW=20,RH=5,RD=20;
+const matStd=(map,r=.8,m=0)=>new THREE.MeshStandardMaterial({map,roughness:r,metalness:m});
+
+// Floor
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(RW,RD,1,1),matStd(mkFloor(),.15,.1));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+// Ceiling
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(RW,RD),matStd(mkCeil(),.9,0));
+ceil.rotation.x=Math.PI/2;ceil.position.y=RH;scene.add(ceil);
+
+// Walls
+const wmat=()=>matStd(mkWall(),.85,0);
+[
+  [RW,RH,0,RH/2,-RD/2,0],
+  [RW,RH,0,RH/2, RD/2,Math.PI],
+  [RD,RH,-RW/2,RH/2,0,Math.PI/2],
+  [RD,RH, RW/2,RH/2,0,-Math.PI/2],
+].forEach(([w,h,x,y,z,ry])=>{
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),wmat());
+  m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;scene.add(m);
+});
+
+// Thin blue accent line at wall-floor join (neon trim)
+function accentLine(x1,y,z1,x2,z2,col){
+  const pts=[new THREE.Vector3(x1,y,z1),new THREE.Vector3(x2,y,z2)];
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col})));
+}
+const A=0x93C5FD;
+accentLine(-RW/2+.01,.02,-RD/2+.01, RW/2-.01,.02,-RD/2+.01,A);
+accentLine(-RW/2+.01,.02, RD/2-.01, RW/2-.01,.02, RD/2-.01,A);
+accentLine(-RW/2+.01,.02,-RD/2+.01,-RW/2+.01,.02, RD/2-.01,A);
+accentLine( RW/2-.01,.02,-RD/2+.01, RW/2-.01,.02, RD/2-.01,A);
+
+// Ceiling trim
+accentLine(-RW/2+.01,RH-.01,-RD/2+.01, RW/2-.01,RH-.01,-RD/2+.01,A);
+accentLine(-RW/2+.01,RH-.01, RD/2-.01, RW/2-.01,RH-.01, RD/2-.01,A);
+accentLine(-RW/2+.01,RH-.01,-RD/2+.01,-RW/2+.01,RH-.01, RD/2-.01,A);
+accentLine( RW/2-.01,RH-.01,-RD/2+.01, RW/2-.01,RH-.01, RD/2-.01,A);
+
+// ── LESSON PANELS ──
+const LESSONS=[
+  {icon:'🤖',tag:'CHAPTER 01',title:'AI คืออะไร?',
+   body:'ปัญญาประดิษฐ์ (Artificial Intelligence) คือเทคโนโลยีที่ทำให้คอมพิวเตอร์สามารถคิด เรียนรู้ และตัดสินใจได้คล้ายมนุษย์ โดยอาศัยข้อมูลและอัลกอริทึมขั้นสูง เราพบ AI ได้ทุกที่ในชีวิตประจำวัน ตั้งแต่ Google Maps ไปจนถึง Spotify',
+   accent:'#2563EB',pos:[-7,2.2,-9.9],ry:0},
+  {icon:'🧠',tag:'CHAPTER 02',title:'Machine Learning',
+   body:'การเรียนรู้ของเครื่อง คือกระบวนการที่ให้ AI เรียนรู้จากข้อมูลโดยอัตโนมัติ แบ่งเป็น 3 แบบหลัก ได้แก่ Supervised Learning (มีป้ายกำกับ), Unsupervised Learning (ไม่มีป้ายกำกับ) และ Reinforcement Learning (เรียนจากรางวัล)',
+   accent:'#0891B2',pos:[0,2.2,-9.9],ry:0},
+  {icon:'⚡',tag:'CHAPTER 03',title:'Neural Networks',
+   body:'โครงข่ายประสาทเทียม จำลองการทำงานของสมองมนุษย์ ประกอบด้วยชั้น Input Layer รับข้อมูล, Hidden Layers ประมวลผล และ Output Layer ส่งผลลัพธ์ ยิ่ง Layer ลึก ยิ่งเรียนรู้ Feature ที่ซับซ้อนได้',
+   accent:'#D97706',pos:[7,2.2,-9.9],ry:0},
+  {icon:'💬',tag:'CHAPTER 04',title:'Large Language Models',
+   body:'LLM คือ AI ที่ฝึกด้วยข้อความมหาศาลหลายร้อยพันล้านคำ ทำให้เข้าใจและสร้างภาษาได้ดีเยี่ยม ตัวอย่างที่รู้จักกันดี เช่น GPT-4, Claude, Gemini และ Llama สามารถเขียน สรุป แปล และเขียนโค้ดได้',
+   accent:'#059669',pos:[-9.9,2.2,0],ry:Math.PI/2},
+  {icon:'✏️',tag:'CHAPTER 05',title:'Prompt Engineering',
+   body:'ศิลปะการเขียนคำสั่งให้ AI ได้ผลลัพธ์ที่ดีที่สุด เทคนิคสำคัญ ได้แก่ Zero-shot (ไม่มีตัวอย่าง), Few-shot (มีตัวอย่าง 2-3 ชิ้น), Chain-of-Thought (ให้ AI คิดทีละขั้น) และ Role Prompting (กำหนดบทบาท AI)',
+   accent:'#DC2626',pos:[9.9,2.2,0],ry:-Math.PI/2},
+  {icon:'🌐',tag:'CHAPTER 06',title:'AI Ethics & Future',
+   body:'จริยธรรม AI ครอบคลุมประเด็นสำคัญ เช่น ความเป็นส่วนตัว (Privacy), ความเท่าเทียม (Fairness), ความโปร่งใส (Transparency) และความรับผิดชอบ (Accountability) อนาคต AGI อาจเปลี่ยนแปลงสังคมมนุษย์อย่างลึกซึ้ง',
+   accent:'#7C3AED',pos:[0,2.2,9.9],ry:Math.PI},
+];
+
+const panelMeshes=[];
+LESSONS.forEach(l=>{
+  const geo=new THREE.PlaneGeometry(4,2.5);
+  const mat=new THREE.MeshStandardMaterial({map:mkLesson(l.icon,l.tag,l.title,l.body,l.accent),roughness:.4,metalness:0});
+  const m=new THREE.Mesh(geo,mat);
+  m.position.set(...l.pos);m.rotation.y=l.ry;m.castShadow=true;
+  scene.add(m);
+  panelMeshes.push({m,l});
+
+  // White card backing
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(4.1,2.6),new THREE.MeshStandardMaterial({color:0xFFFFFF,roughness:.8}));
+  back.position.set(l.pos[0]-Math.sin(l.ry)*.01,l.pos[1],l.pos[2]-Math.cos(l.ry)*.01);
+  back.rotation.y=l.ry;scene.add(back);
+
+  // Subtle colored light
+  const pl=new THREE.PointLight(new THREE.Color(l.accent),.2,6);
+  pl.position.set(l.pos[0]+Math.sin(l.ry)*1.2,l.pos[1],l.pos[2]+Math.cos(l.ry)*1.2);
+  scene.add(pl);
+});
+
+// ── ENTRANCE SIGN ──
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(6,1),new THREE.MeshStandardMaterial({map:mkSign('🤖 AI Fundamentals Learning Space'),roughness:.4}));
+sign.position.set(0,4.1,-9.9);scene.add(sign);
+
+// ── IMAGE FRAMES ──
+const FRAMES=[
+  {pos:[-3.8,2.5,-9.8],ry:0},{pos:[3.8,2.5,-9.8],ry:0},
+  {pos:[-9.8,2.5,-4],ry:Math.PI/2},{pos:[-9.8,2.5,4],ry:Math.PI/2},
+  {pos:[9.8,2.5,-4],ry:-Math.PI/2},{pos:[9.8,2.5,4],ry:-Math.PI/2},
+];
+const frameMeshes=[];
+FRAMES.forEach((f,i)=>{
+  // frame border (white card)
+  const fb=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3),new THREE.MeshStandardMaterial({color:0xFFFFFF,roughness:.6}));
+  fb.position.set(...f.pos);fb.rotation.y=f.ry;
+  const nx=Math.sin(f.ry),nz=Math.cos(f.ry);
+  fb.position.x-=nx*.005;fb.position.z-=nz*.005;
+  scene.add(fb);
+  // image surface
+  const fm=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.1),new THREE.MeshStandardMaterial({map:mkFrameEmpty(i),roughness:.4}));
+  fm.position.set(...f.pos);fm.rotation.y=f.ry;
+  scene.add(fm);
+  frameMeshes.push(fm);
+});
+
+// ── CENTER SCULPTURE ──
+// Tall thin pillar
+const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,4.5,8),new THREE.MeshStandardMaterial({color:0x2563EB,emissive:0x2563EB,emissiveIntensity:.3,metalness:.9,roughness:.1}));
+pillar.position.set(0,2.25,0);scene.add(pillar);
+
+// Floating orb
+const orbGeo=new THREE.SphereGeometry(.7,32,32);
+const orbMat=new THREE.MeshStandardMaterial({color:0xEFF6FF,emissive:0x2563EB,emissiveIntensity:.08,roughness:.1,metalness:.2,transparent:true,opacity:.9});
+const orb=new THREE.Mesh(orbGeo,orbMat);orb.position.set(0,3.4,0);scene.add(orb);
+
+// Orb texture overlay
+const orbLabel=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.7*1.4),new THREE.MeshStandardMaterial({map:mkOrb(),transparent:true,opacity:.85,depthWrite:false}));
+orbLabel.position.set(0,3.4,.01);scene.add(orbLabel);
+
+// Rings
+[.9,1.15,1.4].forEach((rad,i)=>{
+  const r=new THREE.Mesh(new THREE.TorusGeometry(rad,.015,8,64),new THREE.MeshStandardMaterial({color:[0x2563EB,0x0891B2,0x7C3AED][i],emissive:[0x2563EB,0x0891B2,0x7C3AED][i],emissiveIntensity:.4,metalness:.8,roughness:.1}));
+  r.position.set(0,3.4,0);r.rotation.x=Math.PI/2*(i*.4+.2);
+  r.userData.sr=(.5+i*.2)*(i%2?1:-1);r.userData.isRing=true;
+  scene.add(r);
+});
+
+// Base disc
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(1,.8,.06,32),new THREE.MeshStandardMaterial({color:0xEFF6FF,emissive:0x2563EB,emissiveIntensity:.1,roughness:.2,metalness:.6}));
+disc.position.set(0,.03,0);scene.add(disc);
+
+// Center light
+const cl=new THREE.PointLight(0x2563EB,.4,8);cl.position.set(0,3.4,0);scene.add(cl);
+
+// Corner columns
+[[-8,-8],[-8,8],[8,-8],[8,8]].forEach(([cx,cz])=>{
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,RH,16),new THREE.MeshStandardMaterial({color:0xF1F5F9,roughness:.6,metalness:.1}));
+  col.position.set(cx,RH/2,cz);col.castShadow=true;scene.add(col);
+  // thin accent ring
+  [1,2,3].forEach(h=>{
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.02,8,32),new THREE.MeshStandardMaterial({color:0x2563EB,emissive:0x2563EB,emissiveIntensity:.4}));
+    ring.position.set(cx,h,cz);scene.add(ring);
+  });
+});
+
+// ════════════════════════════════
+//  PLAYER
+// ════════════════════════════════
+const keys={};
+document.addEventListener('keydown',e=>{keys[e.code]=true;});
+document.addEventListener('keyup',e=>{keys[e.code]=false;});
+
+let yaw=0,pitch=0,locked=false;
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;});
+document.addEventListener('mousemove',e=>{
+  if(!locked)return;
+  yaw-=e.movementX*.0018;
+  pitch-=e.movementY*.0018;
+  pitch=Math.max(-Math.PI/2.2,Math.min(Math.PI/2.2,pitch));
+});
+renderer.domElement.addEventListener('click',()=>{if(!locked)renderer.domElement.requestPointerLock();});
+document.getElementById('enter-btn').addEventListener('click',()=>{
+  document.getElementById('splash').style.opacity='0';
+  setTimeout(()=>{document.getElementById('splash').style.display='none';},400);
+  document.getElementById('splash').style.transition='opacity .4s';
+  renderer.domElement.requestPointerLock();
+});
+document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!locked){document.getElementById('splash').style.display='flex';document.getElementById('splash').style.opacity='1';}});
+
+// ════════════════════════════════
+//  UPLOAD
+// ════════════════════════════════
+const imgs=[];
+const sgrid=document.getElementById('sgrid');
+
+function buildSlots(){
+  sgrid.innerHTML='';
+  for(let i=0;i<6;i++){
+    const wrap=document.createElement('div');
+    const slot=document.createElement('div');slot.className='slot';
+    if(imgs[i]){const img=document.createElement('img');img.src=imgs[i];slot.appendChild(img);}
+    else{slot.textContent='+';}
+    const n=document.createElement('div');n.className='slot-n';n.textContent=`F${i+1}`;
+    wrap.appendChild(slot);wrap.appendChild(n);
+    sgrid.appendChild(wrap);
+  }
+  document.getElementById('fc').textContent=`${imgs.filter(Boolean).length} / 6`;
+}
+buildSlots();
+
+const dz=document.getElementById('dz');
+const fin=document.getElementById('fin');
+dz.addEventListener('click',()=>fin.click());
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handle([...e.dataTransfer.files]);});
+fin.addEventListener('change',()=>handle([...fin.files]));
+function handle(files){
+  files.slice(0,6).forEach(f=>{
+    if(!f.type.startsWith('image/'))return;
+    const r=new FileReader();
+    r.onload=ev=>{const idx=imgs.filter(Boolean).length<6?imgs.filter(Boolean).length:0;imgs[idx]=ev.target.result;buildSlots();};
+    r.readAsDataURL(f);
+  });
+}
+
+document.getElementById('bapply').addEventListener('click',()=>{
+  frameMeshes.forEach((fm,i)=>{
+    if(!imgs[i])return;
+    const img=new Image();
+    img.onload=()=>{
+      const c=cvs(512,512),x=c.getContext('2d');
+      x.fillStyle='#FFFFFF';x.fillRect(0,0,512,512);
+      const a=img.width/img.height,dw=a>1?512:512*a,dh=a>1?512/a:512;
+      x.drawImage(img,(512-dw)/2,(512-dh)/2,dw,dh);
+      // thin border
+      x.strokeStyle='rgba(37,99,235,0.3)';x.lineWidth=6;x.strokeRect(3,3,506,506);
+      fm.material.map=new THREE.CanvasTexture(c);fm.material.map.needsUpdate=true;fm.material.needsUpdate=true;
+    };
+    img.src=imgs[i];
+  });
+  flash('✓ รูปภาพแสดงในกรอบรูปบนผนังแล้ว');
+});
+
+const tog=document.getElementById('uptoggle');
+const upanel=document.getElementById('upanel');
+tog.addEventListener('click',()=>{
+  upanel.classList.toggle('open');tog.classList.toggle('open');
+  if(locked)document.exitPointerLock();
+});
+
+// ════════════════════════════════
+//  TOOLTIP
+// ════════════════════════════════
+const tipEl=document.getElementById('tip');
+let tipTimer=null,lastPanel=-1;
+function showTip(l){
+  document.getElementById('tip-tag').textContent=l.tag;
+  document.getElementById('tip-h').textContent=l.icon+' '+l.title;
+  document.getElementById('tip-b').textContent=l.body;
+  tipEl.classList.add('show');
+  clearTimeout(tipTimer);tipTimer=setTimeout(()=>tipEl.classList.remove('show'),5000);
+}
+function flash(msg){
+  document.getElementById('tip-tag').textContent='SYSTEM';
+  document.getElementById('tip-h').textContent=msg;
+  document.getElementById('tip-b').textContent='';
+  tipEl.classList.add('show');
+  clearTimeout(tipTimer);tipTimer=setTimeout(()=>tipEl.classList.remove('show'),3000);
+}
+
+// ════════════════════════════════
+//  ANIMATE
+// ════════════════════════════════
+const clock=new THREE.Clock();
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=clock.getDelta(),t=clock.elapsedTime;
+
+  // Movement
+  const spd=keys['ShiftLeft']||keys['ShiftRight']?6:3.2;
+  const d=new THREE.Vector3();
+  if(keys['KeyW']||keys['ArrowUp'])d.z-=1;
+  if(keys['KeyS']||keys['ArrowDown'])d.z+=1;
+  if(keys['KeyA']||keys['ArrowLeft'])d.x-=1;
+  if(keys['KeyD']||keys['ArrowRight'])d.x+=1;
+  d.normalize().applyEuler(new THREE.Euler(0,yaw,0));
+  const bnd=RW/2-1.2;
+  cam.position.x=Math.max(-bnd,Math.min(bnd,cam.position.x+d.x*spd*dt));
+  cam.position.z=Math.max(-bnd,Math.min(bnd,cam.position.z+d.z*spd*dt));
+  cam.position.y=1.65+(d.length()>0?Math.sin(t*7)*.02:0);
+
+  cam.rotation.order='YXZ';cam.rotation.y=yaw;cam.rotation.x=pitch;
+
+  // Orb animations
+  orb.rotation.y=t*.3;
+  orbLabel.rotation.y=yaw;
+  orb.position.y=3.4+Math.sin(t*.8)*.05;
+  cl.intensity=.3+Math.sin(t*1.5)*.1;
+  disc.material.emissiveIntensity=.06+Math.sin(t*2)*.04;
+
+  scene.traverse(obj=>{if(obj.userData.isRing)obj.rotation.z+=obj.userData.sr*dt;});
+
+  // Panel approach detection
+  let minD=5.5,found=-1;
+  panelMeshes.forEach((p,i)=>{const d=cam.position.distanceTo(p.m.position);if(d<minD){minD=d;found=i;}});
+  if(found!==lastPanel){lastPanel=found;if(found>=0)showTip(panelMeshes[found].l);}
+
+  // HUD
+  document.getElementById('px').textContent=cam.position.x.toFixed(1);
+  document.getElementById('pz').textContent=cam.position.z.toFixed(1);
+  const mv=d.length()>0;
+  document.getElementById('spd').textContent=mv?(keys['ShiftLeft']||keys['ShiftRight']?'6.0':'3.2')+' m/s':'0.0 m/s';
+  const sec=cam.position.z<-4?'North Wing':cam.position.z>4?'South Wing':cam.position.x<-4?'West Wing':cam.position.x>4?'East Wing':'Main Hall';
+  document.getElementById('sector-chip').textContent=sec;
+  document.getElementById('lesson-chip').textContent=`Lesson ${found>=0?found+1:'-'}/6`;
+
+  renderer.render(scene,cam);
+}
+loop();
+window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
